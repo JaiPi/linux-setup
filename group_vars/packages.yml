@@ -11,6 +11,7 @@ system_packages:
   - wget
   - dos2unix
   - jq
+  - gh
 
 # Debian only: Fedora does not package these.
 debian_packages:
