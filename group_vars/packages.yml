@@ -12,6 +12,9 @@ system_packages:
   - dos2unix
   - jq
   - gh
+  # Node.js and npm (with npx), for MCP servers that Claude Code starts with npx.
+  - nodejs
+  - npm
 
 # Debian only: Fedora does not package these.
 debian_packages:
