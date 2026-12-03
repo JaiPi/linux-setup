@@ -3,3 +3,10 @@
   ansible.builtin.apt:
     update_cache: yes
   become: true
+
+- name: Install Debian-only packages
+  ansible.builtin.apt:
+    name: "{{ debian_packages }}"
+    state: present
+  when: debian_packages is defined
+  become: true

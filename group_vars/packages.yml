@@ -9,9 +9,12 @@ system_packages:
   - tree
   - unzip
   - wget
-  - kubectx
   - dos2unix
   - jq
+
+# Debian only: Fedora does not package these.
+debian_packages:
+  - kubectx
 
 install_terraform_tools: true
 terraform_docs_version: "0.20.0"

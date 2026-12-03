@@ -19,10 +19,12 @@
   ansible.builtin.command: fc-cache -fv {{ ansible_env.HOME }}/.local/share/fonts
   changed_when: false
 
+# Installed into ~/.local/bin (on PATH via the stowed .zshenv): the installer's default,
+# /usr/local/bin, needs sudo, and it cannot ask for the password under Ansible.
 - name: Download and Install Starship
   ansible.builtin.shell: |
     set -o pipefail
-    curl -sS https://starship.rs/install.sh | sh -s -- -y
+    curl -sS https://starship.rs/install.sh | sh -s -- -y -b {{ ansible_env.HOME }}/.local/bin
   args:
     executable: /bin/bash
-    creates: /usr/local/bin/starship
+    creates: "{{ ansible_env.HOME }}/.local/bin/starship"
