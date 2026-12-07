@@ -33,6 +33,42 @@
     state: directory
     mode: "0700"
 
+# A new account gets the distribution's default dotfiles from /etc/skel (.bashrc, .bash_logout),
+# and stow refuses to replace them. Remove those the dotfiles repo replaces, but only while each is
+# still identical to its default: anything edited is left for stow to report.
+- name: Read the distribution's default dotfiles
+  ansible.builtin.stat:
+    path: "/etc/skel/{{ item.1 }}"
+    checksum_algorithm: sha256
+  loop: "{{ stow_dirs | default([]) | product(stow_skel_names) | list }}"
+  loop_control:
+    label: "{{ item.0 }}/{{ item.1 }}"
+  vars:
+    stow_skel_names: [.bashrc, .bash_logout, .bash_profile, .profile, .zshrc, .zprofile, .zshenv]
+  when: (ansible_env.HOME ~ '/' ~ dest_name ~ '/' ~ item.0 ~ '/' ~ item.1) is exists
+  register: stow_skel
+
+- name: Read the home's copies of them
+  ansible.builtin.stat:
+    path: "{{ ansible_env.HOME }}/{{ item.item.1 }}"
+    checksum_algorithm: sha256
+  loop: "{{ stow_skel.results | selectattr('stat', 'defined') | selectattr('stat.exists') | list }}"
+  loop_control:
+    label: "{{ item.item.1 }}"
+  register: stow_home
+
+- name: Remove the untouched defaults the dotfiles repo replaces
+  ansible.builtin.file:
+    path: "{{ item.stat.path }}"
+    state: absent
+  loop: "{{ stow_home.results }}"
+  loop_control:
+    label: "{{ item.item.item.1 }}"
+  when:
+    - item.stat.exists
+    - item.stat.isreg
+    - item.stat.checksum == item.item.stat.checksum
+
 - name: Run Stow
   ansible.builtin.command:
     cmd: stow -d {{ ansible_env.HOME }}/{{ dest_name }} -t {{ ansible_env.HOME }} {{ item }}
