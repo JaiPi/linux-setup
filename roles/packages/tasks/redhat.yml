@@ -3,3 +3,24 @@
   ansible.builtin.dnf:
     update_cache: yes
   become: true
+
+# RHEL and its rebuilds (AlmaLinux, home-server since home-server#9) lack some of the packages
+# Fedora has: stow and fzf come from EPEL, gh from GitHub's own repository.
+- name: Add EPEL and the GitHub CLI repository (RHEL-like, not Fedora)
+  when: ansible_facts['distribution'] != "Fedora"
+  become: true
+  block:
+    - name: Install EPEL
+      ansible.builtin.dnf:
+        name: epel-release
+        state: present
+
+    # dnf imports the key from this URL on first install. Its current key (2026):
+    # 7F38 BBB5 9D06 4DBC B3D8 4D72 5612 B364 6231 3325.
+    - name: Add the GitHub CLI repository
+      ansible.builtin.yum_repository:
+        name: gh-cli
+        description: packages for the GitHub CLI
+        baseurl: https://cli.github.com/packages/rpm
+        gpgkey: https://cli.github.com/packages/githubcli-archive-keyring.asc
+        gpgcheck: true
