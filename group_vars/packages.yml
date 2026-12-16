@@ -21,4 +21,6 @@ debian_packages:
   - kubectx
 
 install_terraform_tools: true
+# Claude Code, in ~/.local/bin (roles/packages/tasks/claude.yml).
+install_claude_code: true
 terraform_docs_version: "0.20.0"

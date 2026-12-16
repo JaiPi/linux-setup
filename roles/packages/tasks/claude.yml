@@ -1,0 +1,11 @@
+---
+# Claude Code's native installer: puts `claude` in ~/.local/bin, where it updates itself in the
+# background. Not the dnf/apt repositories: those update only with the system's upgrades, and
+# home-server's dnf5-automatic installs security fixes only.
+- name: Install Claude Code
+  ansible.builtin.shell: |
+    set -o pipefail
+    curl -fsSL https://claude.ai/install.sh | bash
+  args:
+    executable: /bin/bash
+    creates: "{{ ansible_env.HOME }}/.local/bin/claude"

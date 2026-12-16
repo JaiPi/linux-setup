@@ -18,3 +18,12 @@
   ansible.builtin.include_tasks: terraform.yml
   when: install_terraform_tools
   tags: [terraform]
+
+# apply: so `--tags claude` reaches the included task too, not only the include.
+- name: Install Claude Code
+  ansible.builtin.include_tasks:
+    file: claude.yml
+    apply:
+      tags: [claude]
+  when: install_claude_code
+  tags: [claude]
